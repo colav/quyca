@@ -1,5 +1,5 @@
 {
- "version": "1.12.1",
+ "version": "1.12.2",
  "fecha": "2026-12-11",
  "fuente": "02 Diccionario de datos v0.1 (kahi_relational_ch, B3b)",
  "api": "quyca: /datos/ (D-026, contrato 02 v1.3)",
@@ -33,7 +33,8 @@
   "v1.10.1 (D-063): «Tipo de producto» sin faceta y con lista fija de opciones ('opciones_fijas', la completa backend con los 25 valores de B28); __null__ = Sin información.",
   "v1.11 (D-065): «Tipo de producto» pasa a works.impactu_type (columna propia, con faceta); requiere kahi_relational 0.2.0 (carga kahi_20261210_200858 o posterior).",
   "v1.12 (2026-12-11, D-075): todas las columnas de todos los temas visibles por defecto; el usuario quita las que no necesita. Documentación: guía de Excel y Power BI y reglas de territorio y conteo.",
-  "v1.12.1 (B47, D-078): columnas nuevas en tablas relacionadas y en las principales (menos updated_at y person.aliases), tablas de títulos y nombres descargables, work_external_ids con fuentes permitidas (sin ciarp_record, uri ni other). work_abstracts y patent_abstracts siguen solo en el detalle: el texto se reconstruye en quyca desde el índice invertido y ClickHouse no puede escribirlo. subject_external_ids no se incluye: su clave es subject_id, de la tabla subjects, que no es la de Tópicos."
+  "v1.12.1 (B47, D-078): columnas nuevas en tablas relacionadas y en las principales (menos updated_at y person.aliases), tablas de títulos y nombres descargables, work_external_ids con fuentes permitidas (sin ciarp_record, uri ni other). work_abstracts y patent_abstracts siguen solo en el detalle: el texto se reconstruye en quyca desde el índice invertido y ClickHouse no puede escribirlo. subject_external_ids no se incluye: su clave es subject_id, de la tabla subjects, que no es la de Tópicos.",
+  "v1.12.2 (D-081): 'nota' en las variantes Facultades y Departamentos; el visor la muestra como ayuda (?) junto al selector."
  ],
  "temas": [
   {
@@ -326,7 +327,8 @@
          "type": [
           "faculty"
          ]
-        }
+        },
+        "nota": "ImpactU no tiene todas las facultades de Colombia: solo las de las universidades que participan en el proyecto. Para otras instituciones, filtra por la institución."
        },
        {
         "etiqueta": "Departamentos (subunidades académicas)",
@@ -334,7 +336,8 @@
          "type": [
           "department"
          ]
-        }
+        },
+        "nota": "ImpactU no tiene todos los departamentos académicos de Colombia: solo los de las universidades que participan en el proyecto. Para otras instituciones, filtra por la institución."
        },
        {
         "etiqueta": "Grupos de investigación",
@@ -902,7 +905,8 @@
          "type": [
           "faculty"
          ]
-        }
+        },
+        "nota": "ImpactU no tiene todas las facultades de Colombia: solo las de las universidades que participan en el proyecto. Para otras instituciones, filtra por la institución."
        },
        {
         "etiqueta": "Departamentos (subunidades académicas)",
@@ -910,7 +914,8 @@
          "type": [
           "department"
          ]
-        }
+        },
+        "nota": "ImpactU no tiene todos los departamentos académicos de Colombia: solo los de las universidades que participan en el proyecto. Para otras instituciones, filtra por la institución."
        },
        {
         "etiqueta": "Grupos de investigación",
@@ -3177,7 +3182,8 @@
          "type": [
           "faculty"
          ]
-        }
+        },
+        "nota": "ImpactU no tiene todas las facultades de Colombia: solo las de las universidades que participan en el proyecto. Para otras instituciones, filtra por la institución."
        },
        {
         "etiqueta": "Departamentos (subunidades académicas)",
@@ -3185,7 +3191,8 @@
          "type": [
           "department"
          ]
-        }
+        },
+        "nota": "ImpactU no tiene todos los departamentos académicos de Colombia: solo los de las universidades que participan en el proyecto. Para otras instituciones, filtra por la institución."
        },
        {
         "etiqueta": "Grupos de investigación",
