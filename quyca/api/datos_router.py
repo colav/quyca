@@ -35,10 +35,16 @@ def _limited(retry_after: int) -> tuple[Response, int]:
     return response, status
 
 
-def _args() -> dict[str, list[str]]:
+PAGING_PARAMS = {"page", "max"}
+
+
+def _args(paging: bool = False) -> dict[str, list[str]]:
     """The query string without the parameters that are only of the interface of the viewer (D-068): they never reach
-    the validator, the cache key or the name of the file."""
+    the validator, the cache key or the name of the file. `page` and `max` belong to the list of rows only: the page of
+    downloads and the CSV take the filters, `sort` and `fields` of the view and ignore the paging it carries (B44)."""
     ignored = {name.strip() for name in settings.DATOS_UI_PARAMS.split(",") if name.strip()}
+    if not paging:
+        ignored |= PAGING_PARAMS
     return {name: values for name, values in request.args.to_dict(flat=False).items() if name not in ignored}
 
 
@@ -94,7 +100,7 @@ def get_catalog() -> Response:
 
 @datos_router.route("/<theme_id>", methods=["GET"])
 def get_rows(theme_id: str) -> Response:
-    return jsonify(datos_service.get_rows(theme_id, _args(), g.visitor))
+    return jsonify(datos_service.get_rows(theme_id, _args(paging=True), g.visitor))
 
 
 @datos_router.route("/<theme_id>/sugerir", methods=["GET"])

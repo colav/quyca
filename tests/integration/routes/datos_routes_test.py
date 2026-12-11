@@ -873,6 +873,22 @@ def _keep(seen: list, item: object, result: Any) -> Any:
     return result
 
 
+def test_paging_of_the_list_does_not_break_downloads(
+    client: FlaskClient, kahi: FakeKahi, parts: dict, small: dict
+) -> None:
+    """B44: the button of the viewer carries the `page` and `max` of the list; /descargas, /csv and /csv/estimar ignore them."""
+    paging = "&page=2&max=50"
+    body = client.get("/datos/productos/descargas?year_published=2020" + paging).get_json()
+
+    for name in ("page", "max"):
+        assert name not in body["filtros"] and name not in body["archivos"][0]["partes"][0]["url_csv"]
+    assert client.get("/datos/productos/csv/estimar?year_published=2020" + paging).status_code == 200
+    assert client.get("/datos/productos/csv?year_published=2020" + paging).status_code == 200
+    assert (
+        client.get("/datos/productos?year_published=2020&max=10").get_json()["meta"]["max"] == 10
+    )  # the list uses them
+
+
 def test_escaped_comma_in_a_value(client: FlaskClient, kahi: FakeKahi, monkeypatch: pytest.MonkeyPatch) -> None:
     seen: list = []
     monkeypatch.setattr(datos_repository, "get_count", lambda table, conditions, visitor: _keep(seen, conditions, 1))
