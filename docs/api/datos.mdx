@@ -239,6 +239,10 @@ puede tardar entre 10 y 15 segundos; después responde desde la cache. Los núme
 }
 ```
 
+Con `tablas=a,b` la respuesta trae solo esos archivos (el del tema se llama como su tabla, por ejemplo `works`; los
+demás, como las tablas relacionadas descargables), y los scripts de `power_query` y `python` cargan solo esos. Sin `tablas`
+vienen todos. Una tabla que no existe, que no es descargable o que se repite como parámetro da 400.
+
 Cada archivo trae `filas` y `bytes_estimados`; la suma de las filas de sus `partes` es el total del archivo. Cada tabla
 relacionada se parte por su cuenta: si la de autores no cupiera en los topes, vendría en varias `partes` con `desde` y
 `hasta` (años). Para Medellín 2016–2026 cada archivo cabe en una sola parte. Los archivos son los del tema y sus tablas
