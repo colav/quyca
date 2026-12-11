@@ -76,6 +76,8 @@ class Settings(BaseSettings):
     KAHI_CH_DESCARGAS_USER: str = ""
     KAHI_CH_DESCARGAS_PASSWORD: SecretStr = SecretStr("")
     # IPs or networks (comma separated) of the servers whose X-Forwarded-For names the visitor, e.g. the web server.
+    DATOS_CONSULTAS_POR_MINUTO: int = 120  # per visitor, requests that reach ClickHouse (cached ones do not count)
+    DATOS_SUGERIR_POR_MINUTO: int = 600  # per visitor, /sugerir apart from the general quota
     TRUSTED_PROXIES: str = ""
 
     # Embeddings of the seed (optional): without them only the candidate routes answer 503.

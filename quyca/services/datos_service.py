@@ -76,8 +76,9 @@ def clear_cache() -> None:
 class Charge:
     """Counts one request against the limit of the visitor, the first time it needs ClickHouse."""
 
-    def __init__(self, visitor: str) -> None:
+    def __init__(self, visitor: str, suggest: bool = False) -> None:
         self.visitor = visitor
+        self.suggest = suggest
         self.done = False
 
     def __call__(self) -> None:
@@ -85,7 +86,7 @@ class Charge:
             return
         self.done = True
         try:
-            retry_after = datos_rate_limiter.get_retry_after(self.visitor)
+            retry_after = datos_rate_limiter.get_retry_after(self.visitor, suggest=self.suggest)
         except Exception as error:  # the limiter must not take the viewer down
             capture_exception(error)
             return
@@ -160,7 +161,7 @@ def get_suggestions(theme_id: str, args: Mapping[str, list[str]], visitor: str) 
         else {}
     )
     load_id = get_version(visitor)["load_id"]
-    charge = Charge(visitor)
+    charge = Charge(visitor, suggest=True)
 
     def build() -> dict[str, Any]:
         rows = datos_repository.get_suggestions(
