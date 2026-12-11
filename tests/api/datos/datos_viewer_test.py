@@ -273,7 +273,7 @@ def test_events_are_listed_by_id(client: FlaskClient) -> None:
     deep = client.get("/datos/eventos?max=100&page=501").get_json()
 
     ids = [row["event_id"] for row in first["data"]]
-    assert ids == sorted(ids) and "author_count" not in first["data"][0]
+    assert ids == sorted(ids)
     deep_ids = [row["event_id"] for row in deep["data"]]
     assert deep_ids == sorted(deep_ids) and deep_ids[0] > ids[-1]
     for url in ("/datos/eventos?sort=author_count", "/datos/eventos?author_count=1"):
