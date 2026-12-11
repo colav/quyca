@@ -295,6 +295,21 @@ def validate_related_table(theme: dict[str, Any], table: str | None) -> dict[str
     return section
 
 
+def validate_download_tables(theme: dict[str, Any], raw: str | None) -> list[str] | None:
+    """The files of the page of downloads the visitor wants (`tablas=a,b`): the table of the theme or a downloadable table
+    of its detail. None (not given or empty) is every file."""
+    if raw is None or raw.strip() == "":
+        return None
+    names = [name.strip() for name in raw.split(",") if name.strip()]
+    available = [theme["tabla"], *(item["tabla"] for item in theme["detalle"] if item.get("descargable"))]
+    if len(names) > len(available):
+        raise invalid("Hay demasiadas tablas en 'tablas'.")
+    unknown = [name for name in names if name not in available]
+    if unknown:
+        raise invalid(f"Tabla no disponible para descargar: '{unknown[0][:60]}'.")
+    return [name for name in available if name in names]  # in the order of the catalog, without repeats
+
+
 def validate_id(record_id: str | None) -> str:
     if not record_id or len(record_id) > MAX_VALUE_LENGTH or "\x00" in record_id:
         raise invalid("Falta el parámetro 'id' o no es válido.")

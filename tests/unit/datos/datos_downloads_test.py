@@ -60,15 +60,17 @@ def test_null_code_on_a_range_column() -> None:
 FILES: list[dict[str, Any]] = [
     {
         "tabla": "works",
+        "clave_padre": None,
         "partes": [{"url_csv": "https://api.test/datos/productos/csv?a=1"}],
         "columnas": [{"col": "work_id", "tipo": "id"}, {"col": "year_published", "tipo": "entero"}],
     },
     {
         "tabla": "work_authors",
+        "clave_padre": "work_id",
         "partes": [{"url_csv": "https://api.test/x?y=1"}, {"url_csv": 'https://api.test/x?y="2"'}],
         "columnas": [{"col": "score", "tipo": "decimal"}, {"col": "is_primary", "tipo": "booleano"}],
     },
-    {"tabla": "work_titles", "partes": [], "columnas": []},
+    {"tabla": "work_titles", "clave_padre": "work_id", "partes": [], "columnas": []},
 ]
 
 
@@ -89,3 +91,11 @@ def test_python_script_is_valid_python() -> None:
 
     compile(script, "descargas.py", "exec")
     assert "'work_authors': ['https://api.test/x?y=1'" in script and "work_titles" not in script
+
+
+def test_python_script_example_only_names_loaded_files() -> None:
+    both = datos_scripts.build_python(FILES)
+    only_child = datos_scripts.build_python([item for item in FILES if item["clave_padre"]])
+
+    assert "merge(tablas[" in both
+    assert "merge(" not in only_child and "por ejemplo" not in only_child  # the parent file is not loaded

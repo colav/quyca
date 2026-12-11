@@ -442,6 +442,7 @@ def test_detail_with_slashes_in_the_id(client: FlaskClient, kahi: FakeKahi) -> N
         "work_author_affiliations",
         "work_types",
         "work_topics",
+        "work_external_ids",
     }
 
 
@@ -637,7 +638,7 @@ def test_large_related_table_takes_a_slot(client: FlaskClient, related: dict) ->
     held.close()
 
 
-@pytest.mark.parametrize("table", ["work_titles", "work_abstracts", "nada"])
+@pytest.mark.parametrize("table", ["work_abstracts", "nada"])
 def test_related_table_not_downloadable(client: FlaskClient, related: dict, table: str) -> None:
     for path in ("csv", "csv/estimar"):
         response = client.get(f"/datos/productos/{path}?tabla={table}")
@@ -771,7 +772,7 @@ def test_downloads_one_part_per_file(client: FlaskClient, kahi: FakeKahi, parts:
     ).get_json()
 
     names = [item["tabla"] for item in body["archivos"]]
-    assert names[0] == "works" and "work_authors" in names and "work_titles" not in names  # only downloadable files
+    assert names[0] == "works" and "work_authors" in names and "work_abstracts" not in names  # only downloadable files
     works = body["archivos"][0]
     assert works["clave_padre"] is None and works["etiqueta"] == "Productos" and works["filas"] == 300
     assert len(works["partes"]) == 1
@@ -837,6 +838,24 @@ def test_downloads_public_url_and_invalid_parameters(
     assert client.get("/datos/productos/descargas?tabla=work_authors").status_code == 400
     assert client.get("/datos/productos/descargas?sep=coma").status_code == 400
     assert client.get("/datos/inexistente/descargas").status_code == 400
+
+
+def test_downloads_only_the_chosen_tables(client: FlaskClient, kahi: FakeKahi, parts: dict) -> None:
+    """B47: `tablas=a,b` keeps those files, in the order of the catalog; the scripts and the URLs carry only them."""
+    body = client.get("/datos/productos/descargas?city=Cali&tablas=work_authors,works,work_authors").get_json()
+
+    assert [item["tabla"] for item in body["archivos"]] == ["works", "work_authors"]
+    assert "tablas" not in body["filtros"] and "tablas" not in body["archivos"][0]["partes"][0]["url_csv"]
+    assert "work_types" not in body["power_query"] and "work_authors" in body["power_query"]
+    assert "work_types" not in body["python"]
+    related = client.get("/datos/productos/descargas?tablas=work_types").get_json()
+    assert [item["tabla"] for item in related["archivos"]] == ["work_types"]
+    assert len(client.get("/datos/productos/descargas").get_json()["archivos"]) > 2  # without `tablas`, every file
+    assert len(client.get("/datos/productos/descargas?tablas=").get_json()["archivos"]) > 2
+    for wrong in ("tablas=persons", "tablas=work_abstracts", "tablas=work_authors&tablas=works"):
+        assert (
+            client.get("/datos/productos/descargas?" + wrong).status_code == 400
+        )  # not a file / not downloadable / repeated
 
 
 def test_downloads_are_cached(client: FlaskClient, kahi: FakeKahi, parts: dict) -> None:

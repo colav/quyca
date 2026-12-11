@@ -125,7 +125,13 @@ def test_default_fields_are_the_key_and_the_visible_columns() -> None:
     fields = datos_validator.validate_fields(THEME, None)
 
     assert fields[0] == "work_id"
-    assert "year_published" in fields and "keywords" not in fields and "title" not in fields
+    visible = [
+        column["col"]
+        for column in THEME["columnas"]
+        if column.get("visible") and not column.get("origen") and column["col"] != "title"
+    ]
+    assert "year_published" in fields and "title" not in fields
+    assert set(fields) == {"work_id", *visible}  # v1.12: every column of the catalog is visible by default
     assert datos_validator.validate_fields(THEME, "title,doi,doi") == ["work_id", "doi"]
     with pytest.raises(DatosException):
         datos_validator.validate_fields(THEME, "doi,updated_at")
@@ -429,3 +435,15 @@ def test_null_of_a_child_column_means_no_row_in_the_child() -> None:
         "AND `source` = {c0_0:String})"
     )
     assert "OR `work_id` NOT IN" in with_value and "`type` IN {p0:Array(String)}" in with_value
+
+
+def test_download_tables() -> None:
+    assert datos_validator.validate_download_tables(THEME, None) is None
+    assert datos_validator.validate_download_tables(THEME, " ") is None
+    assert datos_validator.validate_download_tables(THEME, "work_authors,works,work_authors") == [
+        "works",
+        "work_authors",
+    ]
+    for wrong in ("persons", "work_abstracts", "works,nope"):  # not a file of the theme, or not downloadable
+        with pytest.raises(DatosException):
+            datos_validator.validate_download_tables(THEME, wrong)

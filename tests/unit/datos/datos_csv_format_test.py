@@ -32,7 +32,7 @@ def test_related_table_must_be_downloadable() -> None:
 
     assert datos_validator.validate_related_table(theme, None) is None
     assert (datos_validator.validate_related_table(theme, "work_authors") or {})["por"] == "work_id"
-    for name in ("work_titles", "work_abstracts", "works", "work_references"):  # not downloadable, or not a section
+    for name in ("work_abstracts", "works", "work_references"):  # not downloadable, or not a section
         with pytest.raises(DatosException):
             datos_validator.validate_related_table(theme, name)
 

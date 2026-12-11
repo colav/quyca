@@ -89,7 +89,11 @@ def build_python(files: Sequence[Mapping[str, Any]]) -> str:
             lines.append(f"    {item['tabla']!r}: [{urls}],")
     lines.append("}")
     lines.append("tablas = {nombre: unir(urls) for nombre, urls in ARCHIVOS.items()}")
-    lines.append(
-        "# Se relacionan por las claves de `relaciones`, por ejemplo: tablas['work_authors'].merge(tablas['works'], on='work_id')"
-    )
+    loaded = {item["tabla"] for item in files if item["partes"]}
+    main = next((item["tabla"] for item in files if not item["clave_padre"]), None)
+    child = next((item for item in files if item["clave_padre"] and item["tabla"] in loaded), None)
+    example = ""
+    if main in loaded and child:  # only an example with files that are in the script
+        example = f", por ejemplo: tablas[{child['tabla']!r}].merge(tablas[{main!r}], on={child['clave_padre']!r})"
+    lines.append(f"# Se relacionan por las claves de `relaciones`{example}")
     return "\n".join(lines) + "\n"

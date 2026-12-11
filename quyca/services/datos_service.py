@@ -717,6 +717,8 @@ def get_downloads(theme_id: str, args: Mapping[str, list[str]], visitor: str, ba
     A file over the limits is split by the year column of the theme into consecutive ranges that fit, plus a part for
     the records without year. `base_url` is the public address of the API, up to `/datos`."""
     theme = datos_validator.validate_theme(theme_id)
+    tables = datos_validator.validate_download_tables(theme, _single(args, "tablas"))  # only these files; None is all
+    args = {name: values for name, values in args.items() if name != "tablas"}
     fields = datos_validator.validate_fields(theme, _single(args, "fields"))
     datos_validator.validate_sort(theme, _single(args, "sort"))
     conditions = datos_validator.validate_filters(theme, args, DOWNLOADS_RESERVED)
@@ -727,6 +729,8 @@ def get_downloads(theme_id: str, args: Mapping[str, list[str]], visitor: str, ba
     visitor_params = [(name, value) for name in sorted(args) if name in DOWNLOADS_RESERVED for value in args[name]]
     year = YEAR_COLUMNS.get(theme_id)
     sections = [None, *(section for section in theme.get("detalle", []) if section.get("descargable"))]
+    if tables is not None:
+        sections = [item for item in sections if (theme["tabla"] if item is None else item["tabla"]) in tables]
 
     def build() -> dict[str, Any]:
         license_ = get_catalog()["licencia"]
@@ -794,6 +798,7 @@ def get_downloads(theme_id: str, args: Mapping[str, list[str]], visitor: str, ba
         load_id,
         theme_id,
         base_url,
+        tuple(tables) if tables is not None else None,
         tuple(sorted((name, tuple(values)) for name, values in args.items())),
     )
     return _cached(key, build, charge)
