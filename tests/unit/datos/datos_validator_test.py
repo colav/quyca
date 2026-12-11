@@ -388,8 +388,14 @@ def test_suggestions_validation(theme: str, args: dict) -> None:
         datos_validator.validate_suggestion(theme, args)
 
 
+def _child_condition(values: tuple) -> Condition:
+    return Condition(
+        "type", "in", "texto", values, child=("work_id", "work_types", "work_id"), child_where=(("source", "impactu"),)
+    )
+
+
 def test_child_filter_adds_the_fixed_condition_of_the_origin() -> None:
-    conditions = datos_validator.validate_filters(THEME, {"type": ["article"]}, set())
+    conditions = [_child_condition(("article",))]  # no column of the catalog uses `origen.condicion` since v1.11
     where, parameters = build_where(conditions)
 
     assert "`source` = {c0_0:String}" in where
@@ -414,7 +420,7 @@ def test_variant_of_a_row() -> None:
 def test_null_of_a_child_column_means_no_row_in_the_child() -> None:
     import dataclasses
 
-    condition = datos_validator.validate_filters(THEME, {"type": ["article"]}, set())[0]
+    condition = _child_condition(("article",))
     only_null = build_where([dataclasses.replace(condition, values=(), with_null=True)])[0]
     with_value = build_where([dataclasses.replace(condition, with_null=True)])[0]
 

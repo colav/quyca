@@ -1,5 +1,5 @@
 {
- "version": "1.10.1",
+ "version": "1.11",
  "fecha": "2026-12-08",
  "fuente": "02 Diccionario de datos v0.1 (kahi_relational_ch, B3b)",
  "api": "quyca: /datos/ (D-026, contrato 02 v1.3)",
@@ -30,7 +30,8 @@
   "v1.9 (D-057): Productos sin filtro por fecha de publicación (queda el año) ni por DOI; 'Acceso abierto' es oa_status con todas las rutas en español ('valores': código en la base → etiqueta); is_open_access deja de filtrarse. 'valores' es genérico: el JSON y los filtros usan el código; el visor muestra la etiqueta; el CSV sale con la etiqueta.",
   "v1.9.1 (D-058): sin filtro por ID ImpactU en ningún tema (la clave sigue en la tabla, el CSV y el detalle); los filtros booleanos usan 'valores' Sí/No/Sin información; toda faceta muestra el grupo «Sin información» para que la suma dé el total.",
   "v1.10 (D-061): oa_status 'unknown' → «Desconocido»; Productos deja de filtrar por is_thesis (solo DSpace) y gana «Tipo de producto» (work_types con source = impactu; 'origen.condicion' fija columnas de la tabla hija). Las marcas 'ordenable' de B26 se incorporan en esta versión (B28 las conserva).",
-  "v1.10.1 (D-063): «Tipo de producto» sin faceta y con lista fija de opciones ('opciones_fijas', la completa backend con los 25 valores de B28); __null__ = Sin información."
+  "v1.10.1 (D-063): «Tipo de producto» sin faceta y con lista fija de opciones ('opciones_fijas', la completa backend con los 25 valores de B28); __null__ = Sin información.",
+  "v1.11 (D-065): «Tipo de producto» pasa a works.impactu_type (columna propia, con faceta); requiere kahi_relational 0.2.0 (carga kahi_20261210_200858 o posterior)."
  ],
  "temas": [
   {
@@ -151,50 +152,16 @@
      "facetas": false
     },
     {
-     "col": "type",
+     "col": "impactu_type",
      "etiqueta": "Tipo de producto",
      "tipo": "texto",
      "filtro": "lista",
      "visible": false,
-     "facetas": false,
-     "origen": {
-      "tabla": "work_types",
-      "por": "work_id",
-      "condicion": {
-       "source": "impactu"
-      }
-     },
-     "nota": "Clasificación de ImpactU. Sin faceta (3–7 s en frío, B28); las opciones salen de la lista fija del catálogo (D-063).",
+     "facetas": true,
+     "nota": "Tipo de producto de ImpactU, columna works.impactu_type (kahi_relational 0.2.0; 15–23 ms). D-065",
      "valores": {
       "__null__": "Sin información"
-     },
-     "opciones_fijas": [
-      "Artículo de revista",
-      "Tesis de pregrado",
-      "Tesis de posgrado",
-      "Capítulo de libro",
-      "Resultado de conferencia",
-      "Libro",
-      "Otro",
-      "Documento de trabajo",
-      "Publicaciones editoriales no especializadas",
-      "Innovación y apropiación",
-      "Informe",
-      "Audiovisual",
-      "Conjunto de datos",
-      "Recursos electrónicos",
-      "Secuencia genética",
-      "Modelo",
-      "Código fuente",
-      "Norma",
-      "Variedad vegetal o animal",
-      "Proyecto",
-      "Producción artística",
-      "Investigación-creación",
-      "Material cartográfico",
-      "Documento legal",
-      "Programa de curso"
-     ]
+     }
     },
     {
      "col": "oa_status",

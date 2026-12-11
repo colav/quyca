@@ -129,7 +129,8 @@ def validate_filters(theme: dict[str, Any], args: Mapping[str, list[str]], reser
     for name in sorted(args):
         if name in reserved or name.endswith("__dependencias"):
             continue
-        values = [value for value in args[name] if value != ""]
+        # The viewer writes a comma inside a value as `\\,` (its lists are separated by commas).
+        values = [value.replace("\\,", ",") for value in args[name] if value != ""]
         column_name, _, suffix = name.partition("__")
         column = columns.get(column_name)
         if column is None or column["filtro"] == "ninguno" or suffix not in ("", "gte", "lte", "contiene", "no"):
@@ -162,7 +163,10 @@ def validate_filters(theme: dict[str, Any], args: Mapping[str, list[str]], reser
             continue
         if len(values) > (1 if suffix in ("gte", "lte") else MAX_VALUES):
             raise invalid(f"Demasiados valores para '{name}'.")
-        with_null = "valores" in column and NULL_CODE in values and suffix in ("", "no")
+        # `__null__` also works on the range columns (the records without a value, e.g. without year).
+        with_null = (
+            ("valores" in column or column["filtro"] == "rango") and NULL_CODE in values and suffix in ("", "no")
+        )
         if with_null:
             values = [value for value in values if value != NULL_CODE]
         parsed = [validate_value(value, column_name, column_type) for value in values]
