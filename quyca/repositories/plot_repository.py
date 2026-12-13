@@ -324,7 +324,7 @@ def get_active_authors_by_age_range(affiliation_id: str, query_params: QueryPara
 def get_coauthorship_by_country_map_by_affiliation(affiliation_id: str, query_params: QueryParams) -> list:
     data = []
     pipeline: List[Dict[str, Any]] = [
-        {"$match": {"authors.affiliations.id": affiliation_id}},
+        {"$match": affiliation_repository.build_works_affiliation_match(affiliation_id)},
     ]
     work_repository.set_product_filters(pipeline, query_params)
     pipeline += [
@@ -399,7 +399,7 @@ def get_coauthorship_by_country_map_by_person(person_id: str, query_params: Quer
 
 def get_coauthorship_by_colombian_department_map_by_affiliation(affiliation_id: str, query_params: QueryParams) -> list:
     pipeline: List[Dict[str, Any]] = [
-        {"$match": {"authors.affiliations.id": affiliation_id}},
+        {"$match": affiliation_repository.build_works_affiliation_match(affiliation_id)},
     ]
     work_repository.set_product_filters(pipeline, query_params)
     pipeline.extend(
@@ -473,7 +473,7 @@ def get_coauthorship_by_colombian_department_map_by_person(person_id: str, query
 
 def get_annual_scimago_quartile_by_source(source_id: str) -> CommandCursor:
     pipeline: List[Dict[str, Any]] = [
-        {"$match": {"_id": base_repository.to_object_id(source_id)}},
+        {"$match": {"_id": base_repository.id_match(source_id)}},
         {"$project": {"ranking.from_date": 1, "ranking.rank": 1, "ranking.source": 1}},
         {"$unwind": "$ranking"},
         {"$match": {"ranking.source": {"$in": ["scimago Best Quartile", "Scimago Best Quartile"]}}},
@@ -489,7 +489,7 @@ def get_annual_scimago_quartile_by_source(source_id: str) -> CommandCursor:
 
 
 def get_products_by_database_by_affiliation(affiliation_id: str, query_params: QueryParams) -> list:
-    pipeline: list[dict[str, Any]] = [{"$match": {"authors.affiliations.id": affiliation_id}}]
+    pipeline: list[dict[str, Any]] = [{"$match": affiliation_repository.build_works_affiliation_match(affiliation_id)}]
 
     work_repository.set_product_filters(pipeline, query_params)
 

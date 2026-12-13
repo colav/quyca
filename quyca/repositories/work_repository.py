@@ -4,7 +4,7 @@ from typing import Generator
 from quyca.generators import work_generator
 from quyca.models.base_model import QueryParams
 from quyca.models.work_model import Work
-from quyca.repositories import base_repository
+from quyca.repositories import affiliation_repository, base_repository
 from quyca.clients.mongo import database
 from quyca.exceptions import NotEntityException
 from quyca.repositories import geo_repository
@@ -16,6 +16,8 @@ def get_work_by_id(work_id: str, pipeline_params: dict | None = None) -> Work:
     pipeline = [{"$match": {"_id": work_id}}]
     set_issn_to_pipeline(pipeline)
     base_repository.set_project(pipeline, (pipeline_params or {}).get("project"))
+    if authors_limit := (pipeline_params or {}).get("authors_limit"):
+        base_repository.set_authors_limit(pipeline, authors_limit)
 
     cursor = database["works"].aggregate(pipeline)
     work = next(cursor, None)
@@ -47,18 +49,23 @@ def get_works_by_affiliation(
     affiliation_id: str, query_params: QueryParams, pipeline_params: dict | None = None
 ) -> Generator:
     return _get_works(
-        _works_match({"authors.affiliations.id": affiliation_id}, query_params), query_params, pipeline_params
+        _works_match(affiliation_repository.build_works_affiliation_match(affiliation_id), query_params),
+        query_params,
+        pipeline_params,
     )
 
 
 def get_works_count_by_affiliation(affiliation_id: str, query_params: QueryParams) -> int:
     return base_repository.count(
-        database["works"], _works_match({"authors.affiliations.id": affiliation_id}, query_params)
+        database["works"],
+        _works_match(affiliation_repository.build_works_affiliation_match(affiliation_id), query_params),
     )
 
 
 def get_works_available_filters_by_affiliation(affiliation_id: str, query_params: QueryParams) -> dict:
-    return compute_works_available_filters(_works_match({"authors.affiliations.id": affiliation_id}, query_params))
+    return compute_works_available_filters(
+        _works_match(affiliation_repository.build_works_affiliation_match(affiliation_id), query_params)
+    )
 
 
 def get_works_by_person(person_id: str, query_params: QueryParams, pipeline_params: dict | None = None) -> Generator:
@@ -75,7 +82,7 @@ def get_works_available_filters_by_person(person_id: str, query_params: QueryPar
 
 def get_works_by_source(source_id: str, query_params: QueryParams, pipeline_params: dict | None = None) -> Generator:
     return _get_works(
-        _works_match({"source.id": base_repository.to_object_id(source_id)}, query_params),
+        _works_match({"source.id": base_repository.id_match(source_id)}, query_params),
         query_params,
         pipeline_params,
     )
@@ -83,13 +90,13 @@ def get_works_by_source(source_id: str, query_params: QueryParams, pipeline_para
 
 def get_works_count_by_source(source_id: str, query_params: QueryParams) -> int:
     return base_repository.count(
-        database["works"], _works_match({"source.id": base_repository.to_object_id(source_id)}, query_params)
+        database["works"], _works_match({"source.id": base_repository.id_match(source_id)}, query_params)
     )
 
 
 def get_works_available_filters_by_source(source_id: str, query_params: QueryParams) -> dict:
     return compute_works_available_filters(
-        _works_match({"source.id": base_repository.to_object_id(source_id)}, query_params)
+        _works_match({"source.id": base_repository.id_match(source_id)}, query_params)
     )
 
 

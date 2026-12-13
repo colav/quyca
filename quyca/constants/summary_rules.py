@@ -76,6 +76,12 @@ PATENT_SUMMARY_FIELDS: list[str] = [
     "subjects",
     "external_ids",
     "external_urls",
+    "applicants",
+    "date_filed",
+    "year_filed",
+    "date_published",
+    "year_published",
+    "jurisdiction",
 ]
 
 PROJECT_SUMMARY_FIELDS: list[str] = [
@@ -92,12 +98,14 @@ PROJECT_SUMMARY_FIELDS: list[str] = [
 ]
 
 SOURCE_SUMMARY_FIELDS: list[str] = [
+    "apc",
     "external_ids",
     "external_urls",
     "global_citations_count",
     "global_products_count",
     "keywords",
     "names",
+    "open_access_status",
     "publisher",
     "ranking",
     "subjects",

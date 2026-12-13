@@ -1,4 +1,4 @@
-from typing import Iterable
+from typing import Any, Iterable
 
 from flask import Blueprint, Response, current_app, jsonify, request
 from pydantic import ValidationError
@@ -34,7 +34,7 @@ def parse_json_object(force: bool = False) -> dict:
     return data
 
 
-def file_response(content: Iterable[str] | bytes, filename: str, content_type: str) -> Response:
+def file_response(content: Iterable[str] | Iterable[bytes] | bytes, filename: str, content_type: str) -> Response:
     """Download response; a generator is streamed while it is produced."""
     return Response(
         content, content_type=content_type, headers={"Content-Disposition": f"attachment; filename={filename}"}
@@ -58,7 +58,7 @@ def register_error_handlers(blueprint: Blueprint, message_key: str = "error") ->
     """
 
     def error_response(message: str, status: int) -> tuple[Response, int]:
-        body = {"error": message} if message_key == "error" else {"success": False, "msg": message}
+        body: dict[str, Any] = {"error": message} if message_key == "error" else {"success": False, "msg": message}
         return jsonify(body), status
 
     for exception, status in ERROR_STATUSES.items():
